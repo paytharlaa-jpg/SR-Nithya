@@ -1,0 +1,6 @@
+# Private originals: full names, lab reports, chat headers. Never publish.
+reviews/
+
+# Local only
+.previous/
+.claude/
