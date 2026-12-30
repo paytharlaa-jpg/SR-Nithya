@@ -40,34 +40,47 @@ const wall=[
 {let s='';[[40,8,26],[78,14,34],[118,18,40],[160,24,44]].forEach(([r,n,l])=>{for(let i=0;i<n;i++){const w=Math.PI*r/n*1.05;s+=`<path transform="rotate(${i*360/n}) translate(0 ${-r+14})" d="M0 0C${w} ${-l*.35} ${w*.7} ${-l*.8} 0 ${-l}C${-w*.7} ${-l*.8} ${-w} ${-l*.35} 0 0M0 ${-l*.2}L0 ${-l*.62}"/>`}s+=`<circle r="${r-12}"/>`});$('#mandala').innerHTML=$('#meHalo').innerHTML=`<g class="spin">${s}</g>`}
 
 /* workshop details: the four boxes, the bar and the form all read config.js */
+/* the price, everywhere it shows: old one cut, new one big */
+const priceIn=e=>{if(!W.price)return;e.innerHTML='<span class="vh"></span>'+(W.oldPrice?'<s aria-hidden="true"></s>':'')+'<span aria-hidden="true">Just <b></b></span>';
+ $('.vh',e).textContent=`Workshop price: just ${W.price}${W.oldPrice?', not '+W.oldPrice:''}`;if(W.oldPrice)$('s',e).textContent=W.oldPrice;$('b',e).textContent=W.price};
 {const box=(k,big,small)=>{const d=$(`[data-f=${k}]`),v=$('dd',d);d.hidden=!big;v.textContent=big||'';if(small){const s=document.createElement('small');s.textContent=small;v.append(s)}};
  box('date',W.date,W.day);box('time',W.time,W.zone);box('language',W.language);box('live',W.live);
  $('#calN').textContent=((W.date||'').match(/\d+/)||[''])[0];
  const hr=+((W.time||'').match(/\d+/)||[12])[0];$('#hHr').setAttribute('transform',`rotate(${hr%12*30} 12 12)`);
- $('#bar1').textContent=[W.date,W.time].filter(Boolean).join(', ')||'Join the workshop';
- $('#bar2').textContent=[W.live&&'Live '+W.live[0].toLowerCase()+W.live.slice(1),W.language&&'in '+W.language].filter(Boolean).join(', ');
- const rows=[['Date',W.date,W.day],['Time',W.time,W.zone],['Language',W.language],['Live',W.live],['Price',W.price],['Seats',W.seats]].filter(r=>r[1]);
+ const at=[W.date,W.time].filter(Boolean).join(', '),how=[W.live&&'Live '+W.live[0].toLowerCase()+W.live.slice(1),W.language&&'in '+W.language].filter(Boolean).join(', ');
+ $$('.price').forEach(priceIn);$('#shD').textContent=[at,how].filter(Boolean).join('. ');
+ if(W.price){const p=$('#bar1');p.className='pr';p.textContent=W.price;if(W.oldPrice){const s=document.createElement('s');s.textContent=W.oldPrice;p.append(s)}$('#bar2').textContent=at;$$('[data-cta]').forEach(e=>e.textContent='Join now for '+W.price);
+  $('#joinLead').textContent=`Fill in a short form, pay ${W.price}, and join our WhatsApp community.`;$('#bar').setAttribute('aria-label',`Join now for ${W.price}. ${at}`)}
+ else{$('#bar1').textContent=at||'Join the workshop';$('#bar2').textContent=how}
+ const rows=[['Date',W.date,W.day],['Time',W.time,W.zone],['Language',W.language],['Live',W.live],['Seats',W.seats]].filter(r=>r[1]);
  if(rows.length){const d=$('#when');rows.forEach(([k,v,s])=>{const x=document.createElement('div'),t=document.createElement('dt'),y=document.createElement('dd');t.textContent=k;y.textContent=v;if(s){const m=document.createElement('small');m.textContent=s;y.append(m)}x.append(t,y);d.append(x)});d.hidden=false}
- if(W.date)$('#joinLead').textContent='Tell us your name to join us live. The rest happens on WhatsApp.';
  if(W.phoneLabel){$('#tel').textContent=W.phoneLabel;$('#tel').href='tel:+'+W.whatsapp}}
 
 /* the owner's portrait takes the figure's place inside the leaf ring. Without a photo the logo simply stays */
 let showPhoto=()=>{$('#mePhoto').hidden=false;$('#meFig').style.display='none'};
 if(W.photo){const i=$('#mePhoto');i.onload=()=>{$('#hero').classList.add('has');showPhoto()};i.src=W.photo}
 
-/* form: shows the exact message, then opens WhatsApp with it */
-const say=()=>{const v=$('#nm').value.trim(),why=$('input[name=why]:checked');return[v,`. I would like to join the yoga and diet workshop${W.date?' on '+W.date:''}${W.date&&W.time?' at '+W.time:''}.${why?` It is about: ${why.value}.`:''}`]};
-const pre=()=>{const[v,r]=say(),u=document.createElement('u');u.textContent=v||'your name';$('#pre').replaceChildren('Namaste, I am ',u,r)};
-$('#form').addEventListener('input',pre);pre();
-$('#form').addEventListener('submit',e=>{e.preventDefault();const n=$('#nm'),[v,r]=say();
- if(!v){n.setAttribute('aria-invalid','true');$('#nmE').textContent='Please type your name so we know who is writing.';n.focus();return}
- window.open(`https://wa.me/${W.whatsapp}?text=${encodeURIComponent('Namaste, I am '+v+r)}`,'_blank','noopener')});
-$('#nm').addEventListener('input',()=>{$('#nm').removeAttribute('aria-invalid');$('#nmE').textContent=''});
+/* Join now opens the short form; the form opens the payment page.
+   The details stay in this browser tab (sessionStorage), never in the web address */
+const KEY='srn-join', saved=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))||{}}catch(e){return{}}};
+const phone=v=>{v=v.replace(/[\s().-]/g,'').replace(/^00/,'+');const m=v.match(/^(?:\+91|91|0)?([6-9]\d{9})$/);if(m)return'+91'+m[1];return/^\+(?!91)\d{8,15}$/.test(v)?v:''};
+{const d=$('#sheet'),n=$('#nm'),p=$('#ph');
+ const open=()=>{if(d.open)return;const s=saved();if(!n.value&&s.name)n.value=s.name;if(!p.value&&s.phone)p.value=s.phone;const w=s.why&&$$('input[name=why]').find(i=>i.value===s.why);if(w&&!$('input[name=why]:checked'))w.checked=true;d.showModal();d.scrollTop=0};
+ const bad=(i,m)=>{const e=$('#'+i.id+'E');e.textContent=m||'';m?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');return!!m};
+ $$('[data-join]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();open()}));
+ $('#shX').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ [n,p].forEach(i=>i.addEventListener('input',()=>bad(i)));
+ $('#form').addEventListener('submit',e=>{e.preventDefault();const name=n.value.trim().replace(/\s+/g,' '),tel=phone(p.value),why=$('input[name=why]:checked');
+  const a=bad(n,name?'':'Please type your name.'),b=bad(p,tel?'':p.value.trim()?'Please check this number. It should have 10 digits.':'Please type your WhatsApp number.');
+  if(a||b){(a?n:p).focus();return}
+  try{sessionStorage.setItem(KEY,JSON.stringify({name,phone:tel,why:why?why.value:''}))}catch(x){}
+  location.href=W.paymentLink||'pay.html'});
+ if(location.hash==='#form'){history.replaceState(null,'',location.pathname+location.search);open()}}
 
-/* the one button: in reach whenever the cover's own button is not, away during the video and at the form */
+/* the one button: in reach whenever the cover's own button is not, away during the video */
 const bar=(()=>{const o={ready:still,cta:false,join:false,vid:false},b=$('#bar'),s=()=>b.classList.toggle('on',o.ready&&!o.cta&&!o.join&&!o.vid);
  new IntersectionObserver(([e])=>{o.cta=e.isIntersecting;s()},{threshold:.5}).observe($('#heroCta'));
- new IntersectionObserver(([e])=>{o.join=e.isIntersecting||e.boundingClientRect.top<0;s()}).observe($('#join'));
+ new IntersectionObserver(([e])=>{o.join=e.isIntersecting;s()},{threshold:.5}).observe($('#passCta'));
  s();return{set(k,v){o[k]=v;s()}}})();
 
 /* video */
@@ -124,7 +137,7 @@ const letters=Array.from({length:13},(_,i)=>use('l-t'+(i+1),$('#ldText')));
 letters.forEach(l=>gsap.set(l,{y:70,opacity:0}));
 root.classList.add('loading');
 gsap.set('#riseRect',{attr:{y:1500,height:0}});
-gsap.set('#disc',{autoAlpha:0});gsap.set('.ln>span',{yPercent:130});gsap.set('#mk',{backgroundSize:'0% 42%'});gsap.set('.brand,.ev,.hero-sub',{y:22,opacity:0});gsap.set('#meCard',{y:60,opacity:0});
+gsap.set('#disc',{autoAlpha:0});gsap.set('.ln>span',{yPercent:130});gsap.set('#mk',{backgroundSize:'0% 42%'});gsap.set('.brand,.ev,.hero-sub',{y:22,opacity:0});gsap.set('#meCard',{y:60,opacity:0});gsap.set('#price',{y:22,opacity:0,'--cut':0});gsap.set('#price>span:last-child',{opacity:0,scale:.3,transformOrigin:'0% 50%'});
 gsap.set('.facts>div,#heroCta',{y:54,rotationX:-46,opacity:0,transformOrigin:'50% 0'});
 gsap.set('#meGlow,#meFront',{opacity:0});
 /* the figure rises away, the disc lights up, and she comes up through the ring */
@@ -142,7 +155,11 @@ const intro=gsap.timeline({paused:true})
  .to('.ln>span',{yPercent:0,duration:1.3,stagger:.12,ease:'expo.out'},0)
  .to('.brand,.ev,.hero-sub',{y:0,opacity:1,duration:.9,stagger:.09,ease:'power3.out'},.15)
  .to('#meCard',{y:0,opacity:1,duration:1.2,ease:'expo.out'},.55)
- .to('#mk',{backgroundSize:'100% 42%',duration:.8,ease:'power2.inOut'},.95);
+ .to('#mk',{backgroundSize:'100% 42%',duration:.8,ease:'power2.inOut'},.95)
+ /* the old price shows, gets cut, and the new one lands */
+ .to('#price',{y:0,opacity:1,duration:.8,ease:'power3.out'},.5)
+ .to('#price',{'--cut':1,duration:.45,ease:'power2.inOut'},1.35)
+ .to('#price>span:last-child',{opacity:1,scale:1,duration:.7,ease:'back.out(2)'},1.7);
 
 let finished=false;
 const iris={r:0,x:0,y:0};
@@ -268,7 +285,7 @@ $$('p.rise').forEach(e=>gsap.from(e,{y:26,opacity:0,duration:1,delay:.2,ease:'po
 const count=(e,st)=>{const to=+e.dataset.count,dec=+e.dataset.dec||0,o={v:0};gsap.to(o,{v:to,duration:1.6,ease:'power3.out',scrollTrigger:st,onUpdate(){e.textContent=o.v.toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(e.dataset.suf||'')}})};
 
 $$('.nums [data-count]').forEach((e,i)=>{count(e,{trigger:e,start:'top 85%'});gsap.fromTo(e.parentNode,{x:()=>(i?1:-1)*innerWidth*.22},{x:0,ease:'none',scrollTrigger:{trigger:e,start:'top bottom',end:'center 52%',scrub,invalidateOnRefresh:true}})});
-gsap.from('#form',{y:120,rotationX:-22,transformPerspective:1100,transformOrigin:'50% 0',ease:'none',scrollTrigger:{trigger:'#form',start:'top bottom',end:'top 52%',scrub}});
+gsap.from('#pass',{y:120,rotationX:-22,transformPerspective:1100,transformOrigin:'50% 0',ease:'none',scrollTrigger:{trigger:'#pass',start:'top bottom',end:'top 52%',scrub}});
 gsap.from('details',{y:30,opacity:0,stagger:.09,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'details',start:'top 90%'}});
 
 let rf;$$('details').forEach(d=>d.addEventListener('toggle',()=>{clearTimeout(rf);rf=setTimeout(()=>ScrollTrigger.refresh(),620)}));

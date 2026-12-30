@@ -51,6 +51,7 @@
       <p class="ev"><b>Live</b> fertility yoga and diet workshop</p>
       <h1><span class="ln"><span>First, prepare</span></span> <span class="ln"><span><mark id="mk">your body.</mark></span></span></h1>
       <p class="hero-sub">For women trying to conceive with PCOS, thyroid, low AMH or years of waiting.</p>
+      <p class="price" id="price"></p>
     </div>
     <figure class="me" id="me">
       <div class="me-pic" id="disc">
@@ -73,7 +74,7 @@
       <div data-f="language"><i class="ic te" lang="te" aria-hidden="true">అ</i><dt>Language</dt><dd>Telugu</dd></div>
       <div data-f="live"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6.6" width="12.4" height="10.8" rx="2.4"/><path d="M15.4 11l5.2-3v8l-5.2-3"/></svg></i><dt>Live</dt><dd>On Zoom</dd></div>
     </dl>
-    <a class="btn btn-ink hero-cta" id="heroCta" href="#join">Join the workshop<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn btn-go hero-cta" id="heroCta" href="#join" data-join><span data-cta>Join now</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
 </section>
 
@@ -218,38 +219,51 @@
   <div class="wrap join" id="join">
     <p class="nam" lang="te">నమస్తే</p>
     <h2 class="big rise">Save your place</h2>
-    <p class="lead" id="joinLead">Tell us your name and we will send the next workshop date on WhatsApp.</p>
-    <dl class="when" id="when" hidden></dl>
-    <form id="form" novalidate>
-      <label for="nm">Your name</label>
-      <input id="nm" name="name" autocomplete="given-name" required aria-describedby="nmE">
-      <p class="err" id="nmE" role="alert"></p>
-      <fieldset><legend>What brings you here? <span>(optional)</span></legend>
-        <div class="opts">
-          <label><input type="radio" name="why" value="PCOS / PCOD"><span>PCOS / PCOD</span></label>
-          <label><input type="radio" name="why" value="Thyroid"><span>Thyroid</span></label>
-          <label><input type="radio" name="why" value="Low AMH"><span>Low AMH</span></label>
-          <label><input type="radio" name="why" value="After IUI or IVF"><span>After IUI or IVF</span></label>
-          <label><input type="radio" name="why" value="Weight"><span>Weight</span></label>
-          <label><input type="radio" name="why" value="Something else"><span>Something else</span></label>
-        </div></fieldset>
-      <p class="pre-l" id="preL">Your message will say</p>
-      <p class="pre" id="pre" aria-labelledby="preL"></p>
-      <button class="btn btn-ink" type="submit">Continue on WhatsApp</button>
-      <p class="fine">Nothing is sent until you press send in WhatsApp.</p>
-    </form>
+    <p class="lead" id="joinLead">Fill in a short form, pay, and join our WhatsApp community.</p>
+    <div class="pass" id="pass">
+      <p class="price" id="price2"></p>
+      <dl class="when" id="when" hidden></dl>
+      <a class="btn btn-go" id="passCta" href="#join" data-join><span data-cta>Join now</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
   </div>
   <div class="wrap faq" id="faq">
     <details><summary>I have never done yoga. Can I come?</summary><p>Yes. We teach beginners. As one student, Soumya, told us: “she never force to do yoga, she tell very clearly about yoga asanas.”</p></details>
     <details><summary>Should I stop my medicines or treatment?</summary><p>No. Keep following your doctor. Yoga and diet work alongside medical care and do not replace it.</p></details>
     <details><summary>Will I definitely conceive?</summary><p>Nobody can promise that. The stories here are real, but each body, age and history is different. What we can do is help you prepare well.</p></details>
+    <details><summary>How do I join?</summary><p>Tap Join now, fill in your name and WhatsApp number, and pay the workshop fee. The link to our WhatsApp community opens right after that.</p></details>
     <details><summary>Is it online?</summary><p>Yes. The workshop is live on Zoom, so you can join from home. We send you the joining details on WhatsApp.</p></details>
     <p class="fine foot">SR Nithya Yoga supports general wellness. It is not a substitute for medical diagnosis or treatment. Call or message <a id="tel" href="tel:+919390900676">+91 93909 00676</a></p>
   </div>
 </section>
 </main>
 
-<a class="bar" id="bar" href="#join" aria-label="Join the workshop"><span><b id="bar1">Jan 3rd, 7 pm</b><small id="bar2">Live on Zoom, in Telugu</small></span><i>Join now</i></a>
+<a class="bar" id="bar" href="#join" data-join><span><b id="bar1">Jan 3rd, 7 pm</b><small id="bar2">Live on Zoom, in Telugu</small></span><i class="go">Join now</i></a>
+
+<dialog class="sheet" id="sheet" aria-labelledby="shH">
+  <form id="form" novalidate>
+    <button class="sh-x" id="shX" type="button" aria-label="Close form"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="shH" tabindex="-1" autofocus>Join the workshop</h2>
+    <p class="sh-d" id="shD"></p>
+    <p class="price" id="price3"></p>
+    <label class="fl" for="nm">Your name</label>
+    <input class="in" id="nm" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="nmE">
+    <p class="err" id="nmE" role="alert"></p>
+    <label class="fl" for="ph">WhatsApp number</label>
+    <input class="in" id="ph" name="tel" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" required aria-describedby="phH phE">
+    <p class="hint" id="phH">Outside India? Start with + and your country code.</p>
+    <p class="err" id="phE" role="alert"></p>
+    <fieldset><legend>What brings you here? <span>(optional)</span></legend>
+      <div class="opts">
+        <label><input type="radio" name="why" value="PCOS / PCOD"><span>PCOS / PCOD</span></label>
+        <label><input type="radio" name="why" value="Thyroid"><span>Thyroid</span></label>
+        <label><input type="radio" name="why" value="Low AMH"><span>Low AMH</span></label>
+        <label><input type="radio" name="why" value="After IUI or IVF"><span>After IUI or IVF</span></label>
+        <label><input type="radio" name="why" value="Weight"><span>Weight</span></label>
+        <label><input type="radio" name="why" value="Something else"><span>Something else</span></label>
+      </div></fieldset>
+    <button class="btn btn-go" type="submit"><span>Continue to payment</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</dialog>
 
 <dialog class="lb" id="lb" aria-label="Message"><div class="lb-in" id="lbIn"><img id="lbImg" alt=""><p id="lbCap"></p></div><button class="lb-x" id="lbX" aria-label="Close message"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></dialog>
 

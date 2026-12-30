@@ -12,8 +12,17 @@ window.WORKSHOP = {
   zone: "India time",            // small text under it
   language: "Telugu",
   live: "On Zoom",
-  price: "",                     // e.g. "₹299"
+  price: "₹19",                  // what people pay
+  oldPrice: "₹1,999",            // shown cut out next to the price
   seats: "",                     // e.g. "50 seats"
+
+  /* After "Join now": form, then payment, then the WhatsApp community.
+     paymentLink: paste your real payment page here (https://...).
+                  While it is "", people see pay.html, a TEST page that takes no money.
+                  In your payment account, set the page people return to as  .../welcome.html
+     community:   paste the WhatsApp community invite here (https://chat.whatsapp.com/...). */
+  paymentLink: "",
+  community: "",
 
   photo: "assets/owner.webp"     // the owner's portrait, cut out, on a transparent background, 840 x 1080
 };

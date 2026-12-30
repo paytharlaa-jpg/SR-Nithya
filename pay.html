@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Payment (test) | SR Nithya Yoga</title>
+<meta name="theme-color" content="#dcebd2">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/flow.css">
+</head>
+<body class="flow">
+<!-- TEMPORARY page. It takes no money. Set paymentLink in assets/config.js and people go to the real payment page instead. -->
+<main class="step">
+  <a class="mark" href="index.html" aria-label="SR Nithya Yoga, back to the workshop page"><img src="assets/logo.svg" width="78" height="89" alt=""></a>
+  <ol class="trail"><li class="ok">Details</li><li class="now" aria-current="step">Payment</li><li>Community</li></ol>
+  <h1>Pay <span data-w="price">₹19</span></h1>
+  <p class="test"><b>This is a test page.</b> No money is taken here.</p>
+  <section class="slip" aria-label="Your order">
+    <h2>Fertility yoga and diet workshop</h2>
+    <p class="at" id="at"></p>
+    <dl>
+      <div><dt>Name</dt><dd id="pName"></dd></div>
+      <div><dt>WhatsApp</dt><dd id="pPhone"></dd></div>
+    </dl>
+    <a class="edit" href="index.html#form">Change my details</a>
+    <p class="total"><span>To pay</span><s id="old"></s><b data-w="price">₹19</b></p>
+  </section>
+  <button class="btn btn-go" id="pay" type="button"><span id="payT">Complete test payment</span></button>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/flow.js"></script>
+</body>
+</html>
