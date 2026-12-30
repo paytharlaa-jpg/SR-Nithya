@@ -37,17 +37,26 @@ const wall=[
 {let d='';for(let k=-4;k<=4;k++){let p='';for(let x=22;x<=218;x+=4){const u=(x-22)/196,y=120+Math.sin(u*Math.PI*3)*k*13*Math.sin(u*Math.PI);p+=(p?'L':'M')+x+' '+y.toFixed(1)}d+=`<path${k%2?' class="hl"':''} d="${p}"/>`}$('#artBreath').innerHTML=d}
 
 /* mandala, echoing the one in the video */
-{let s='';[[40,8,26],[78,14,34],[118,18,40],[160,24,44]].forEach(([r,n,l])=>{for(let i=0;i<n;i++){const w=Math.PI*r/n*1.05;s+=`<path transform="rotate(${i*360/n}) translate(0 ${-r+14})" d="M0 0C${w} ${-l*.35} ${w*.7} ${-l*.8} 0 ${-l}C${-w*.7} ${-l*.8} ${-w} ${-l*.35} 0 0M0 ${-l*.2}L0 ${-l*.62}"/>`}s+=`<circle r="${r-12}"/>`});$('#mandala').innerHTML=`<g class="spin">${s}</g>`}
+{let s='';[[40,8,26],[78,14,34],[118,18,40],[160,24,44]].forEach(([r,n,l])=>{for(let i=0;i<n;i++){const w=Math.PI*r/n*1.05;s+=`<path transform="rotate(${i*360/n}) translate(0 ${-r+14})" d="M0 0C${w} ${-l*.35} ${w*.7} ${-l*.8} 0 ${-l}C${-w*.7} ${-l*.8} ${-w} ${-l*.35} 0 0M0 ${-l*.2}L0 ${-l*.62}"/>`}s+=`<circle r="${r-12}"/>`});$('#mandala').innerHTML=$('#meHalo').innerHTML=`<g class="spin">${s}</g>`}
 
-/* workshop details */
-{const rows=[['Date',W.date],['Time',W.time],['Price',W.price],['Seats',W.seats]].filter(r=>r[1]);
- if(rows.length){const d=$('#when');rows.forEach(([k,v])=>{const x=document.createElement('div'),t=document.createElement('dt'),y=document.createElement('dd');t.textContent=k;y.textContent=v;x.append(t,y);d.append(x)});d.hidden=false;
-  if(W.date)$('#joinLead').textContent='Tell us your name and we will hold your place on WhatsApp.';
-  const h=$('[data-when]');h.textContent=[W.date,W.time].filter(Boolean).join(', ');h.hidden=!h.textContent;}
+/* workshop details: the four boxes, the bar and the form all read config.js */
+{const box=(k,big,small)=>{const d=$(`[data-f=${k}]`),v=$('dd',d);d.hidden=!big;v.textContent=big||'';if(small){const s=document.createElement('small');s.textContent=small;v.append(s)}};
+ box('date',W.date,W.day);box('time',W.time,W.zone);box('language',W.language);box('live',W.live);
+ $('#calN').textContent=((W.date||'').match(/\d+/)||[''])[0];
+ const hr=+((W.time||'').match(/\d+/)||[12])[0];$('#hHr').setAttribute('transform',`rotate(${hr%12*30} 12 12)`);
+ $('#bar1').textContent=[W.date,W.time].filter(Boolean).join(', ')||'Join the workshop';
+ $('#bar2').textContent=[W.live&&'Live '+W.live[0].toLowerCase()+W.live.slice(1),W.language&&'in '+W.language].filter(Boolean).join(', ');
+ const rows=[['Date',W.date,W.day],['Time',W.time,W.zone],['Language',W.language],['Live',W.live],['Price',W.price],['Seats',W.seats]].filter(r=>r[1]);
+ if(rows.length){const d=$('#when');rows.forEach(([k,v,s])=>{const x=document.createElement('div'),t=document.createElement('dt'),y=document.createElement('dd');t.textContent=k;y.textContent=v;if(s){const m=document.createElement('small');m.textContent=s;y.append(m)}x.append(t,y);d.append(x)});d.hidden=false}
+ if(W.date)$('#joinLead').textContent='Tell us your name to join us live. The rest happens on WhatsApp.';
  if(W.phoneLabel){$('#tel').textContent=W.phoneLabel;$('#tel').href='tel:+'+W.whatsapp}}
 
+/* the owner's portrait takes the figure's place inside the leaf ring. Without a photo the logo simply stays */
+let showPhoto=()=>{$('#mePhoto').hidden=false;$('#meFig').style.display='none'};
+if(W.photo){const i=$('#mePhoto');i.onload=()=>{$('#hero').classList.add('has');showPhoto()};i.src=W.photo}
+
 /* form: shows the exact message, then opens WhatsApp with it */
-const say=()=>{const v=$('#nm').value.trim(),why=$('input[name=why]:checked');return[v,`. I would like to join the ${W.date?W.date+' ':''}yoga and diet workshop.${why?` It is about: ${why.value}.`:''}`]};
+const say=()=>{const v=$('#nm').value.trim(),why=$('input[name=why]:checked');return[v,`. I would like to join the yoga and diet workshop${W.date?' on '+W.date:''}${W.date&&W.time?' at '+W.time:''}.${why?` It is about: ${why.value}.`:''}`]};
 const pre=()=>{const[v,r]=say(),u=document.createElement('u');u.textContent=v||'your name';$('#pre').replaceChildren('Namaste, I am ',u,r)};
 $('#form').addEventListener('input',pre);pre();
 $('#form').addEventListener('submit',e=>{e.preventDefault();const n=$('#nm'),[v,r]=say();
@@ -55,11 +64,11 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();const n=$('#nm'),[v,
  window.open(`https://wa.me/${W.whatsapp}?text=${encodeURIComponent('Namaste, I am '+v+r)}`,'_blank','noopener')});
 $('#nm').addEventListener('input',()=>{$('#nm').removeAttribute('aria-invalid');$('#nmE').textContent=''});
 
-/* the one button: after the hero, away during the video and at the form */
-const bar=(()=>{const o={past:false,join:false,vid:false},b=$('#bar'),s=()=>b.classList.toggle('on',o.past&&!o.join&&!o.vid);
- addEventListener('scroll',()=>{const p=scrollY>innerHeight*.5;if(p!==o.past){o.past=p;s()}},{passive:true});
+/* the one button: in reach whenever the cover's own button is not, away during the video and at the form */
+const bar=(()=>{const o={ready:still,cta:false,join:false,vid:false},b=$('#bar'),s=()=>b.classList.toggle('on',o.ready&&!o.cta&&!o.join&&!o.vid);
+ new IntersectionObserver(([e])=>{o.cta=e.isIntersecting;s()},{threshold:.5}).observe($('#heroCta'));
  new IntersectionObserver(([e])=>{o.join=e.isIntersecting||e.boundingClientRect.top<0;s()}).observe($('#join'));
- return{set(k,v){o[k]=v;s()}}})();
+ s();return{set(k,v){o[k]=v;s()}}})();
 
 /* video */
 {const v=$('#vid'),f=$('#vframe');$('#play').onclick=()=>{v.controls=true;v.play()};
@@ -68,12 +77,12 @@ const bar=(()=>{const o={past:false,join:false,vid:false},b=$('#bar'),s=()=>b.cl
 
 /* ---------- the sky: night, plum, teal night, dawn, day, forest, day ---------- */
 const P={
- dawn:['#0d1b2e','#1b3d58','#47807a','#cfe3a4'], night:['#0d1b2e','#10263c','#163a50','#22555f'], deep:['#0d1b2e','#0d1b2e','#0d1b2e','#0d1b2e'],
+ night:['#0d1b2e','#10263c','#163a50','#22555f'], deep:['#0d1b2e','#0d1b2e','#0d1b2e','#0d1b2e'],
  plum0:['#1f1631','#1f1631','#1f1631','#1f1631'], plum:['#1f1631','#3d1d45','#6a2b5d','#2a1838'], teal:['#0a1a2a','#0f3140','#1d5557','#0d2433'],
  first:['#dcebd2','#edf4e4','#f6f8ee','#d9e9bd'], day:['#f4f8ec','#fbfcf6','#eaf3d8','#cfe3a4'], forest:['#101f0f','#1b3119','#33562a','#142611']};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 for(const k in P)P[k]=P[k].flatMap(rgb);
-const sky=(()=>{const c=$('#sky');let gl,U={},cur=P.dawn.slice(),goal=P.dawn.slice(),stops=[],last=0,ok=false;
+const sky=(()=>{const c=$('#sky');let gl,U={},cur=P.night.slice(),goal=P.night.slice(),stops=[],last=0,ok=false;
  try{gl=c.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'})}catch(e){}
  if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();
   gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
@@ -90,8 +99,8 @@ float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_Frag
  const draw=t=>{if(ok){gl.uniform2f(U.r,c.width,c.height);gl.uniform1f(U.t,t);for(let i=0;i<4;i++)gl.uniform3f(U['c'+i],cur[i*3],cur[i*3+1],cur[i*3+2]);gl.drawArrays(gl.TRIANGLES,0,3)}
   else c.style.background=`linear-gradient(${[0,3,6,9].map(i=>css(cur.slice(i,i+3))).join(',')})`};
  const plan=()=>{const at=s=>{const e=$(s);return[e.getBoundingClientRect().top+scrollY,e.offsetHeight]},h=innerHeight,z=[];const add=(y,k)=>z.push([y,P[k]]);
-  const[he,hh]=at('#hero'),[li,lh]=at('#lines'),[ch,cl]=at('#chat'),[dr,dl]=at('#docsRun'),[wa,wl]=at('#wall'),[le,ll]=at('#learn'),[vi,vl]=at('#video'),[en]=at('#end');
-  add(he,'dawn');add(he+(hh-h)*.12,'dawn');add(he+(hh-h)*.5,'night');add(li-h*.7,'night');add(li-h*.1,'deep');add(li+(lh-h)*.76,'deep');add(li+(lh-h)*.92,'plum0');add(ch-h*.55,'plum0');
+  const[he]=at('#said'),[li,lh]=at('#lines'),[ch,cl]=at('#chat'),[dr,dl]=at('#docsRun'),[wa,wl]=at('#wall'),[le,ll]=at('#learn'),[vi,vl]=at('#video'),[en]=at('#end');
+  add(0,'night');add(he,'night');add(li-h*.7,'night');add(li-h*.1,'deep');add(li+(lh-h)*.76,'deep');add(li+(lh-h)*.92,'plum0');add(ch-h*.55,'plum0');
   add(ch,'plum');add(ch+cl-h,'plum');add(dr-h*.9,'teal');add(dr+dl-h,'teal');add(wa-h*.12,'first');add(wa+wl-h,'first');add(le,'day');add(le+ll-h,'day');add(vi-h*.1,'forest');add(vi+vl-h,'forest');add(en-h*.25,'day');add(1e9,'day');stops=z};
  const aim=y=>{let i=0;while(i<stops.length-2&&stops[i+1][0]<=y)i++;const[a,p]=stops[i],[b,q]=stops[i+1],k=Math.min(1,Math.max(0,(y-a)/Math.max(1,b-a)));for(let j=0;j<12;j++)goal[j]=p[j]+(q[j]-p[j])*k};
  const tick=(t,force)=>{if(!force&&t-last<.03)return;const f=force?1:1-Math.pow(.0009,Math.min(.1,t-last));last=t;aim(scrollY);for(let j=0;j<12;j++)cur[j]+=(goal[j]-cur[j])*f;draw(t)};
@@ -115,18 +124,27 @@ const letters=Array.from({length:13},(_,i)=>use('l-t'+(i+1),$('#ldText')));
 letters.forEach(l=>gsap.set(l,{y:70,opacity:0}));
 root.classList.add('loading');
 gsap.set('#riseRect',{attr:{y:1500,height:0}});
-gsap.set('#disc',{autoAlpha:0});gsap.set('.ln>span',{yPercent:130});gsap.set('.hero-sub,.hero-cta,.hero-when',{y:26,opacity:0});
-/* the opening message waits in the pile under the headline */
-const front=$('#front'),pile=()=>wide()?{x:innerWidth*.2,y:vh()*.17,scale:Math.min(.62,innerWidth*.3/front.offsetWidth),rotation:-4}:{x:innerWidth*.03,y:vh()*.445,scale:.64,rotation:-3};
-gsap.set(front,{xPercent:-50,yPercent:-50,x:()=>pile().x,y:()=>vh()*1.1,scale:.64,rotation:-16});
-gsap.set('.fi',{y:()=>vh()*.7,opacity:0});gsap.set('#heroSrc',{autoAlpha:0});gsap.set('#front .hl',{scaleX:0});gsap.set('#front .veil',{opacity:0});
+gsap.set('#disc',{autoAlpha:0});gsap.set('.ln>span',{yPercent:130});gsap.set('#mk',{backgroundSize:'0% 42%'});gsap.set('.brand,.ev,.hero-sub',{y:22,opacity:0});gsap.set('#meCard',{y:60,opacity:0});
+gsap.set('.facts>div,#heroCta',{y:54,rotationX:-46,opacity:0,transformOrigin:'50% 0'});
+gsap.set('#meGlow,#meFront',{opacity:0});
+/* the figure rises away, the disc lights up, and she comes up through the ring */
+showPhoto=()=>{const i=$('#mePhoto');if(!finished||!i.hidden)return;i.hidden=false;
+ gsap.timeline().to('#meFig',{opacity:0,scale:.86,transformOrigin:'50% 60%',duration:.5,ease:'power2.in'},0)
+  .fromTo('#meGlow',{opacity:0,scale:.7},{opacity:1,scale:1,duration:1.1,ease:'expo.out'},.25)
+  .fromTo(i,{yPercent:101},{yPercent:0,duration:1.35,ease:'expo.out'},.3)
+  .fromTo('#meFront use',{opacity:0,scale:.2,svgOrigin:n=>n?'1535 1130':'1464 990'},{opacity:1,scale:1,duration:.9,stagger:.12,ease:'back.out(1.6)'},.95).set('#meFront',{opacity:1},.95)};
+/* one message waits in the pile */
+const front=$('#front'),pile=()=>wide()?{x:0,y:vh()*.2,scale:.62,rotation:-3}:{x:-innerWidth*.13,y:vh()*.27,scale:.68,rotation:-4};
+gsap.set(front,{xPercent:-50,yPercent:-50,x:()=>pile().x,y:()=>pile().y,scale:()=>pile().scale,rotation:()=>pile().rotation});
+gsap.set('#heroSrc',{autoAlpha:0});gsap.set('#front .hl',{scaleX:0});gsap.set('#front .veil',{opacity:0});
 
 const intro=gsap.timeline({paused:true})
  .to('.ln>span',{yPercent:0,duration:1.3,stagger:.12,ease:'expo.out'},0)
- .to('.hero-sub,.hero-cta,.hero-when',{y:0,opacity:1,duration:.9,stagger:.09,ease:'power3.out'},.4)
- .to('.f3,.f2,.f1,.f4',{y:0,opacity:1,duration:1.5,stagger:.11,ease:'expo.out'},.45)
- .to(front,{y:()=>pile().y,rotation:()=>pile().rotation,scale:()=>pile().scale,duration:1.6,ease:'expo.out'},.75);
+ .to('.brand,.ev,.hero-sub',{y:0,opacity:1,duration:.9,stagger:.09,ease:'power3.out'},.15)
+ .to('#meCard',{y:0,opacity:1,duration:1.2,ease:'expo.out'},.55)
+ .to('#mk',{backgroundSize:'100% 42%',duration:.8,ease:'power2.inOut'},.95);
 
+let finished=false;
 const iris={r:0,x:0,y:0};
 const load=gsap.timeline({delay:.15})
  .to('.g-main',{strokeDashoffset:0,duration:1.7,ease:'power2.inOut'},0)
@@ -138,17 +156,18 @@ const load=gsap.timeline({delay:.15})
  .to('#riseRect',{attr:{y:450,height:1050},duration:1.25,ease:'power2.inOut'},.55)
  .to(letters,{y:0,opacity:1,duration:.8,stagger:.045,ease:'power3.out'},1.45)
  .to('.loader-skip',{opacity:0,duration:.2},2.5)
- .add(()=>{ /* the white screen closes into the round seal above the headline */
+ .add(()=>{ /* the white screen closes into the round frame, and the logo becomes its leaf ring */
    $('#ringG').removeAttribute('mask');$('#ldFig').removeAttribute('clip-path');
    const d=$('#discBg').getBoundingClientRect(),t=$('#discLogo').getBoundingClientRect(),l=$('#loaderLogo').getBoundingClientRect(),bg=$('#loaderBg');
    Object.assign(iris,{x:innerWidth/2,y:innerHeight/2,r:Math.hypot(innerWidth,innerHeight)/2+10});
    gsap.timeline({onComplete:done})
     .to(iris,{x:d.left+d.width/2,y:d.top+d.height/2,r:d.width/2,duration:1.25,ease:'expo.inOut',onUpdate(){bg.style.clipPath=`circle(${iris.r}px at ${iris.x}px ${iris.y}px)`}},0)
     .to('#loaderLogo',{x:`+=${t.left+t.width/2-l.left-l.width/2}`,y:`+=${t.top+t.height/2-l.top-l.height/2}`,scale:t.width/l.width,duration:1.25,ease:'expo.inOut'},0)
+    .to(letters,{opacity:0,duration:.35,stagger:.015},.1)
+    .to('#ldFig',{scale:.92,y:-.035*1600,svgOrigin:'993 920',duration:1.25,ease:'expo.inOut'},0)
     .add(()=>intro.play(),.6);
  },2.75);
-let finished=false;
-function done(){if(finished)return;finished=true;gsap.set('#disc',{autoAlpha:1});$('#loader').remove();root.classList.remove('loading');intro.play();scenes()}
+function done(){if(finished)return;finished=true;gsap.set('#disc',{autoAlpha:1});$('#loader').remove();root.classList.remove('loading');intro.play();scenes();if($('#hero').classList.contains('has'))showPhoto();setTimeout(()=>bar.set('ready',true),700)}
 $('#loader').addEventListener('click',()=>{if(load.time()<2.6)load.time(2.6)});
 setTimeout(()=>{if(!finished){load.kill();done()}},8000);
 
@@ -157,18 +176,30 @@ function scenes(){
 gsap.ticker.lagSmoothing(0); /* keep real time on slow phones */
 const tl=(trigger,o={})=>gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger,start:'top top',end:'bottom bottom',scrub,invalidateOnRefresh:true,...o}});
 
-/* hero: the pile flies past, one message comes forward, and it says the headline */
+/* cover: the boxes tip up into place, the clock runs to the hour, the leaf ring turns as you leave */
+{const d=intro.progress()<1&&$('#facts').getBoundingClientRect().top<vh()*.96?.75:0;
+ gsap.timeline({delay:d,scrollTrigger:{trigger:'#facts',start:'top 96%'}})
+  .to('.facts>div,#heroCta',{y:0,rotationX:0,opacity:1,duration:1,stagger:.1,ease:'expo.out'},0)
+  .from('.facts .ic',{scale:.4,duration:.7,stagger:.1,ease:'back.out(1.8)'},.12)
+  .from('#hMin',{rotation:-720,svgOrigin:'12 12',duration:1.9,ease:'power3.out'},.2)
+  .from('#hHr',{rotation:'-=150',svgOrigin:'12 12',duration:1.9,ease:'power3.out'},.2);
+ const t=tl('#hero',{end:'bottom top',onUpdate(s){if(s.progress>.02&&intro.progress()<1)intro.progress(1)}});
+ t.to('.me-ring',{rotation:-38,transformOrigin:'50% 50%',duration:1},0).to('#meHalo',{scale:1.35,transformOrigin:'50% 50%',duration:1},0)}
+
+/* the pile rises, flies past, one message comes forward, and it says the headline */
 {const l=$('#lit'),txt=l.textContent;l.setAttribute('aria-label',txt);l.innerHTML=txt.split(' ').map(w=>`<span aria-hidden="true">${w}</span>`).join(' ');
- const t=tl('#hero',{onUpdate(s){if(s.progress>.004&&intro.progress()<1)intro.progress(1)}}),p=()=>pile();
- t.to('#heroCopy,#disc',{y:()=>-vh()*.3,opacity:0,duration:.3,ease:'power1.in'},0)
-  .to('.f1',{x:()=>innerWidth*.7,y:()=>-vh()*1.15,scale:1.7,rotation:22,duration:.42,ease:'power2.in'},.02)
-  .to('.f2',{x:()=>-innerWidth*.6,y:()=>-vh()*1.25,scale:1.8,rotation:-26,duration:.42,ease:'power2.in'},.04)
-  .to('.f3',{x:()=>innerWidth*.12,y:()=>-vh()*1.35,scale:1.35,rotation:9,duration:.46,ease:'power2.in'},.02)
-  .to('.f4',{x:()=>-innerWidth*.3,y:()=>-vh()*.95,scale:1.5,duration:.4,ease:'power2.in'},0)
-  .fromTo(front,{x:()=>p().x,y:()=>p().y,scale:()=>p().scale,rotation:()=>p().rotation},{x:0,y:()=>-vh()*.13,scale:1,rotation:0,duration:.4,ease:'power2.inOut',immediateRender:false},.12)
-  .to('#front .veil',{opacity:1,duration:.12},.54).to('#front .hl',{scaleX:1,duration:.11,stagger:.1,ease:'power1.inOut'},.55)
-  .set('#heroSrc',{autoAlpha:1},.6).fromTo('#lit span',{opacity:0,y:18},{opacity:1,y:0,duration:.09,stagger:.014,ease:'power2.out'},.62).fromTo('.hero-src .by',{opacity:0},{opacity:1,duration:.1},.88)
-  .to({}, {duration:.12})}
+ const t=tl('#said',{start:'top bottom'}),p=()=>pile(),up=(e,y,r)=>t.fromTo(e,{y:()=>vh()*y,rotation:r},{y:0,rotation:0,duration:1.1,ease:'power1.out',immediateRender:true},0);
+ up('.f1',.3,16);up('.f2',.62,-20);up('.f3',.5,12);up('.f4',.16,-14);
+ t.fromTo(front,{y:()=>p().y+vh()*.42,rotation:-18},{y:()=>p().y,rotation:()=>p().rotation,duration:1.1,ease:'power1.out',immediateRender:true},0)
+  .to('#saidH',{y:()=>-vh()*.22,opacity:0,duration:.34,ease:'power1.in'},1.22)
+  .to('.f1',{x:()=>innerWidth*.7,y:()=>-vh()*1.05,scale:1.7,rotation:22,duration:.52,ease:'power2.in'},1.24)
+  .to('.f2',{x:()=>-innerWidth*.7,y:()=>-vh()*1.05,scale:1.8,rotation:-26,duration:.52,ease:'power2.in'},1.27)
+  .to('.f3',{x:()=>innerWidth*.6,y:()=>-vh()*1.3,scale:1.4,rotation:12,duration:.56,ease:'power2.in'},1.24)
+  .to('.f4',{x:()=>-innerWidth*.4,y:()=>-vh()*.8,scale:1.5,duration:.46,ease:'power2.in'},1.2)
+  .to(front,{x:0,y:()=>-vh()*.13,scale:1,rotation:0,duration:.5,ease:'power2.inOut'},1.4)
+  .to('#front .veil',{opacity:1,duration:.15},1.92).to('#front .hl',{scaleX:1,duration:.15,stagger:.13,ease:'power1.inOut'},1.94)
+  .set('#heroSrc',{autoAlpha:1},2.04).fromTo('#lit span',{opacity:0,y:18},{opacity:1,y:0,duration:.12,stagger:.022,ease:'power2.out'},2.06).fromTo('.hero-src .by',{opacity:0},{opacity:1,duration:.15},2.46)
+  .to({}, {duration:.39})}
 
 /* two pink lines */
 {const st=$$('#lnSteps p'),t=tl('#lines');gsap.set(st.slice(1),{opacity:0});gsap.set('#lnGlow',{opacity:0});const seg=$$('#lnSeg i');gsap.set('#lnFinal h2,#lnFinal blockquote,#lnFinal .by,#lnFinal .fine',{opacity:0});gsap.set('#l1,#l2',{opacity:0});gsap.set('.kit',{y:()=>vh()*1.1});
