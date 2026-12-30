@@ -58,21 +58,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .loader-skip{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:.92rem;color:var(--soft)}
 .js.loading body{overflow:hidden;height:100svh}
 
-/* the wait, then two pink lines */
+/* two pink lines */
 .lines{color:#fff}
-.js .lines{height:580svh}
+.js .lines{height:300svh}
 .lines-pin{min-height:100svh;padding:90px 0;position:relative;overflow:clip}
 .js .lines-pin{position:sticky;top:0;height:100svh;padding:0}
 .ln-glow{position:absolute;inset:0;background:radial-gradient(110% 62% at 50% 40%,#7b2f62 0%,#4a2049 42%,#1f1631 100%);-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
-.ln-steps p{padding:0 var(--gut);text-align:center}
-.js .ln-steps p{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ln-steps b{display:block;font:700 clamp(3.8rem,19vw,11rem)/1 var(--disp);letter-spacing:-.03em;white-space:nowrap}
-.ln-steps p:last-child b{font-size:clamp(2.7rem,13.4vw,8.2rem)}
-.ln-steps span{margin-top:14px;font-size:1.2rem;color:var(--night-soft)}
-.ln-seg{display:none}
-.js .ln-seg{position:absolute;left:50%;bottom:calc(58px + 9svh);width:min(240px,60vw);translate:-50% 0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.ln-seg i{height:2px;background:#ffffff2e;overflow:hidden}
-.ln-seg i:before{content:"";display:block;height:100%;background:#fff;transform:scaleX(var(--p,0));transform-origin:0 0}
 .ln-final{position:relative;text-align:center;padding:0 var(--gut);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .js .ln-final{position:absolute;inset:0;padding-bottom:84px}
 .kit{width:min(88vw,470px,54svh);height:auto;overflow:visible;margin-bottom:min(34px,3.6svh)}
@@ -287,9 +278,9 @@ html:has(.sheet[open]){overflow:hidden}
 #form .price{width:100%;margin:16px 0 18px}
 .fl,legend{display:block;font:600 1.04rem/1.4 var(--body);padding:0}
 legend span{font-weight:400;color:var(--soft)}
-.in{display:block;width:100%;height:56px;margin-top:6px;padding:0 16px;font:500 1.12rem var(--body);color:var(--ink);background:#fff;border:1.5px solid #7f90a1;border-radius:14px;transition:border-color .2s,box-shadow .2s}
-.in:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.in[aria-invalid=true]{border-color:#a8123b;box-shadow:0 0 0 1px #a8123b}
+.field{display:block;width:100%;height:56px;margin-top:6px;padding:0 16px;font:500 1.12rem var(--body);color:var(--ink);background:#fff;border:1.5px solid #7f90a1;border-radius:14px;transition:border-color .2s,box-shadow .2s}
+.field:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.field[aria-invalid=true]{border-color:#a8123b;box-shadow:0 0 0 1px #a8123b}
 .hint{margin-top:6px;font-size:.92rem;line-height:1.4;color:var(--soft)}
 .err{color:#a8123b;font-size:.96rem;line-height:1.4;margin-top:6px}
 .err:empty{display:none}
@@ -361,10 +352,10 @@ details p{padding:0 36px 26px 0;color:#3d5063}
 .still .fan{display:none}
 .still .doc,.still .hero-src{position:relative;left:auto;top:auto;margin:40px auto}
 .still .said h2{padding-top:0}
-.still .ln-steps p,.still .ln-final,.still .js .docs-cap p,.still .steps,.still .steps article,.still .learn h2,.still .video h2{position:static;padding-block:14px}
+.still .ln-final,.still .js .docs-cap p,.still .steps,.still .steps article,.still .learn h2,.still .video h2{position:static;padding-block:14px}
+.still .ln-final{position:relative;inset:auto;min-height:calc(100svh - 160px)}
 .still .docs-cap{position:static}.still .docs-cap p{position:static;padding-block:8px}
-.still .ln-seg,.still .wheel{display:none}
-.still .ln-steps b{white-space:normal}
+.still .wheel{display:none}
 .still .wall-view{position:static;-webkit-mask:none;mask:none;padding:0 var(--gut)}
 .still .wall-plane{position:static;--c:100%;margin-top:30px}
 .still .vframe{position:relative;left:auto;top:auto;width:min(78vw,360px);height:auto;aspect-ratio:478/850;margin:40px auto 0}

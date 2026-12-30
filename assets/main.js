@@ -113,7 +113,7 @@ float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_Frag
   else c.style.background=`linear-gradient(${[0,3,6,9].map(i=>css(cur.slice(i,i+3))).join(',')})`};
  const plan=()=>{const at=s=>{const e=$(s);return[e.getBoundingClientRect().top+scrollY,e.offsetHeight]},h=innerHeight,z=[];const add=(y,k)=>z.push([y,P[k]]);
   const[he]=at('#said'),[li,lh]=at('#lines'),[ch,cl]=at('#chat'),[dr,dl]=at('#docsRun'),[wa,wl]=at('#wall'),[le,ll]=at('#learn'),[vi,vl]=at('#video'),[en]=at('#end');
-  add(0,'night');add(he,'night');add(li-h*.7,'night');add(li-h*.1,'deep');add(li+(lh-h)*.76,'deep');add(li+(lh-h)*.92,'plum0');add(ch-h*.55,'plum0');
+  add(0,'night');add(he,'night');add(li-h*.7,'night');add(li-h*.1,'deep');add(li+(lh-h)*.3,'deep');add(li+(lh-h)*.6,'plum0');add(ch-h*.55,'plum0');
   add(ch,'plum');add(ch+cl-h,'plum');add(dr-h*.9,'teal');add(dr+dl-h,'teal');add(wa-h*.12,'first');add(wa+wl-h,'first');add(le,'day');add(le+ll-h,'day');add(vi-h*.1,'forest');add(vi+vl-h,'forest');add(en-h*.25,'day');add(1e9,'day');stops=z};
  const aim=y=>{let i=0;while(i<stops.length-2&&stops[i+1][0]<=y)i++;const[a,p]=stops[i],[b,q]=stops[i+1],k=Math.min(1,Math.max(0,(y-a)/Math.max(1,b-a)));for(let j=0;j<12;j++)goal[j]=p[j]+(q[j]-p[j])*k};
  const tick=(t,force)=>{if(!force&&t-last<.03)return;const f=force?1:1-Math.pow(.0009,Math.min(.1,t-last));last=t;aim(scrollY);for(let j=0;j<12;j++)cur[j]+=(goal[j]-cur[j])*f;draw(t)};
@@ -219,20 +219,18 @@ const tl=(trigger,o={})=>gsap.timeline({defaults:{ease:'none'},scrollTrigger:{tr
   .to({}, {duration:.39})}
 
 /* two pink lines */
-{const st=$$('#lnSteps p'),t=tl('#lines');gsap.set(st.slice(1),{opacity:0});gsap.set('#lnGlow',{opacity:0});const seg=$$('#lnSeg i');gsap.set('#lnFinal h2,#lnFinal blockquote,#lnFinal .by,#lnFinal .fine',{opacity:0});gsap.set('#l1,#l2',{opacity:0});gsap.set('.kit',{y:()=>vh()*1.1});
- st.forEach((p,i)=>{if(i)t.fromTo(p,{opacity:0,scale:.9,y:70},{opacity:1,scale:1,y:0,duration:.5,ease:'power2.out'},i);t.fromTo(seg[i],{'--p':0},{'--p':1,duration:.85},i);t.to(p,{opacity:0,scale:1.06,y:-60,duration:.36,ease:'power2.in'},i+.72)});
- t.to('#lnSeg',{opacity:0,duration:.25},4.8);
- t.fromTo('.kit',{y:()=>vh()*1.1,rotation:-34,scale:.8},{y:()=>vh()*.2,rotation:-4,scale:1.06,duration:.95,ease:'power2.out'},4.95)
+{const t=tl('#lines',{start:'top 50%'});gsap.set('#lnGlow',{opacity:0});gsap.set('#lnFinal h2,#lnFinal blockquote,#lnFinal .by,#lnFinal .fine',{opacity:0});gsap.set('#l1,#l2',{opacity:0});gsap.set('.kit',{y:()=>vh()*1.1});
+ t.fromTo('.kit',{y:()=>vh()*1.1,rotation:-34,scale:.8},{y:()=>vh()*.2,rotation:-4,scale:1.06,duration:.95,ease:'power2.out'},0)
   /* a drop falls in, the dye runs across, C shows first, then T */
-  .fromTo('#kDrop',{y:-190,opacity:0},{y:-60,opacity:1,duration:.25,ease:'power1.in'},5.95)
-  .to('#kDrop',{y:22,scaleX:1.25,scaleY:.4,transformOrigin:'50% 100%',duration:.2,ease:'power2.in'},6.2).to('#kDrop',{opacity:0,duration:.08},6.36)
-  .to('#kWet',{opacity:.5,duration:.15},6.36).to('#kWet',{opacity:.12,duration:.9},6.8)
-  .set('#kFlow',{opacity:1},6.5).fromTo('#kFlow',{x:-200},{x:0,duration:.6},6.5).to('#kFlow',{opacity:0,duration:.7},7.15)
-  .to('#l1',{opacity:1,duration:.5},7).to('#l2',{opacity:.92,duration:.9},7.45)
-  .to('.kit',{y:0,scale:1,rotation:0,duration:.7,ease:'power2.inOut'},7.75)
-  .to('#lnGlow',{opacity:1,duration:1.1},7.1)
-  .fromTo('#lnFinal h2',{y:60,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},8.25)
-  .fromTo('#lnFinal blockquote,#lnFinal .by,#lnFinal .fine',{y:30,opacity:0},{y:0,opacity:1,duration:.4,stagger:.15,ease:'power2.out'},8.5)
+  .fromTo('#kDrop',{y:-190,opacity:0},{y:-60,opacity:1,duration:.25,ease:'power1.in'},1)
+  .to('#kDrop',{y:22,scaleX:1.25,scaleY:.4,transformOrigin:'50% 100%',duration:.2,ease:'power2.in'},1.25).to('#kDrop',{opacity:0,duration:.08},1.41)
+  .to('#kWet',{opacity:.5,duration:.15},1.41).to('#kWet',{opacity:.12,duration:.9},1.85)
+  .set('#kFlow',{opacity:1},1.55).fromTo('#kFlow',{x:-200},{x:0,duration:.6},1.55).to('#kFlow',{opacity:0,duration:.7},2.2)
+  .to('#l1',{opacity:1,duration:.5},2.05).to('#l2',{opacity:.92,duration:.9},2.5)
+  .to('.kit',{y:0,scale:1,rotation:0,duration:.7,ease:'power2.inOut'},2.8)
+  .to('#lnGlow',{opacity:1,duration:1.1},2.15)
+  .fromTo('#lnFinal h2',{y:60,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},3.3)
+  .fromTo('#lnFinal blockquote,#lnFinal .by,#lnFinal .fine',{y:30,opacity:0},{y:0,opacity:1,duration:.4,stagger:.15,ease:'power2.out'},3.55)
   .to({}, {duration:.9})}
 
 /* headings rise word by word from behind a line */
